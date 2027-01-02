@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Building a clone beside Blood 0.0.30 or newer works again: the README's command now names the version,
+  `BLOOD_TOOLCHAIN=0.0.27`.
 - The checkout now pins Blood 0.0.27. The README's setup installs it by number and gives the command for
   people on another version, and CI runs both from an empty `HOME`.
 - The speed of this release is tuned for Blood 0.0.27 and 0.0.28. Built with either, parsing and queries

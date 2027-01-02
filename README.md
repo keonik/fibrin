@@ -29,8 +29,11 @@ If you already use another Blood version, skip that block: it would change your 
 this installs the pinned version beside yours and builds with it:
 
 ```sh
-BLOOD_TOOLCHAIN_AUTO=1 blood build aloha.cli.main -o aloha
+BLOOD_TOOLCHAIN=0.0.27 BLOOD_TOOLCHAIN_AUTO=1 blood build aloha.cli.main -o aloha
 ```
+
+Put the same two settings before any other `blood` command in the clone. Without the version, a newer
+Blood can refuse the checkout's older pin.
 
 ## As a dependency
 
