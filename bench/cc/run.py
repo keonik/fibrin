@@ -167,9 +167,11 @@ def details():
     }
 
 
-LOCK = pathlib.Path.home() / ".cache/glazed-run.lock"
-OWNER = "aloha Common Crawl benchmark (task_00e2ceca8f45, orca 327b93da)"
-OMLX_LOG = pathlib.Path.home() / ".omlx/logs/server.log"
+LOCK = pathlib.Path(os.environ.get("BENCH_LOCK", pathlib.Path.home() / ".cache/bench-run.lock"))
+OWNER = "aloha Common Crawl benchmark"
+MODEL_LOG = pathlib.Path(os.environ["MODEL_LOG"]) if os.environ.get("MODEL_LOG") else None
+MODEL_HEALTH = os.environ.get("MODEL_HEALTH_URL")
+GATEWAY = os.environ.get("MODEL_GATEWAY_CONTAINER")
 
 
 def quiet_output(*cmd):
@@ -183,19 +185,20 @@ def quiet_output(*cmd):
 def live_ai():
     """A request to the model servers that is not one of the monitor's one-token probes."""
     since = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - 90))
-    if OMLX_LOG.exists():
-        with OMLX_LOG.open("rb") as f:
-            f.seek(max(0, OMLX_LOG.stat().st_size - 200_000))
+    if MODEL_LOG and MODEL_LOG.exists():
+        with MODEL_LOG.open("rb") as f:
+            f.seek(max(0, MODEL_LOG.stat().st_size - 200_000))
             for line in f.read().decode(errors="replace").splitlines():
                 if line[:19] >= since and re.search(r"(Chat completion|Completion):", line) and not re.search(r"request_max_tokens=1\b", line):
                     return True
-    try:
-        pid = json.load(urllib.request.urlopen("http://127.0.0.1:8002/health", timeout=5))["pid"]
-        if float(quiet_output("ps", "-o", "pcpu=", "-p", str(pid)) or 0) > 25:
-            return True
-    except (OSError, ValueError, KeyError):
-        pass
-    log = quiet_output("docker", "logs", "--since", "90s", "private-ai-stack-gomodel-1")
+    if MODEL_HEALTH:
+        try:
+            pid = json.load(urllib.request.urlopen(MODEL_HEALTH, timeout=5))["pid"]
+            if float(quiet_output("ps", "-o", "pcpu=", "-p", str(pid)) or 0) > 25:
+                return True
+        except (OSError, ValueError, KeyError):
+            pass
+    log = quiet_output("docker", "logs", "--since", "90s", GATEWAY) if GATEWAY else ""
     return any('"REQUEST"' in s and '"POST"' in s and "Python-urllib" not in s for s in log.splitlines())
 
 

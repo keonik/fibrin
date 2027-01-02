@@ -17,7 +17,6 @@ Surveyed 2026-12-27 at `keonik/fibrin@801c613`. The repo had no ADRs, `CONTEXT.m
 | What does Bloodwork still need from the parser? | `README.md`, "What comes next" |
 | What changed for users, and how do I move from Marrow? | `CHANGELOG.md`, from 0.2.0 on |
 | Which other parsers and browsers were around in December 2026? | `docs/research/novelty-check-2026-12-26.md`, a snapshot of v0.1.0 |
-| What has been claimed in public? | `docs/announce/` (drafts) |
 | Where do the data tables and tests come from, under which licence? | `NOTICE` |
 | How are the generated tables rebuilt? | `tools/gen.py` for `names.blood` and `entity_table.blood`; `tools/gen_encodings.py` for `encoding_table.blood` |
 | Why do two old selector patterns no longer hang? | Commits `80ec914` and `f4f8ca3`; [Quadratic input](problem-quadratic-input.md) |
