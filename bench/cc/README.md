@@ -22,6 +22,8 @@ python3 -I bench/cc/report.py ~/.cache/aloha-cc/out bench/cc/results/DATE.json.g
 earlier runs.
 
 `run.py` waits for a quiet enough machine and resumes where it stopped; its docstring gives the rules.
+`BENCH_LOCK` names the lock folder. To pause for a local model server too, set `MODEL_LOG`, `MODEL_HEALTH_URL` and
+`MODEL_GATEWAY_CONTAINER`. These were fixed values in the script when the recorded results were measured.
 
 `sample.py` is how the pages were drawn; its docstring states the method. `PROTOCOL.md` defines the
 drivers and the workloads.

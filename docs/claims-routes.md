@@ -3,7 +3,7 @@
 The claims are those listed as "not to make" after the run of 4,000 Common Crawl pages
 (`bench/cc/RESULTS.md`, aloha-html 0.2.1, 27 December 2026). Evidence and commands: `bench/claims/`.
 The headline at 0.3.0 is 1,887 MB/s over those 4,000 pages, 2.4x lexbor 3.0.1's best build (LTO, one
-reused document; `bench/claims/race-030/`, 29 December 2026). The query, start and other-page-set figures for 0.3.0 are I Bench's check of 29 December 2026
+reused document; `bench/claims/race-030/`, 29 December 2026). The query, start and other-page-set figures for 0.3.0 are from the check of 29 December 2026
 (`bench/claims/pr11-check/`): Apple M4 Max, Blood 0.0.23, 1-minute load 1.4 to 2.4. x86 speed is
 unmeasured. Wherever 0.2.1's run compares with lexbor, lexbor 3.0.1 was built without link-time
 optimisation and made a new document per page.
@@ -19,7 +19,7 @@ optimisation and made a new document per page.
 | "Uses far less memory" | Fixable on large pages only | 1.05x less than lexbor under 16 KB, 1.45x over 1 MB | A smaller node record; about 1.9x is the ceiling at today's slopes without it |
 | "1.5 GB/s" | Measure better: give it with a page size | 1,887 MB/s at 0.3.0 over the 4,000 pages, 2.4x lexbor's best build; 655 MB/s under 16 KB to 2,693 MB/s over 1 MB (0.2.1). On two further page sets, at least 2x over each set as a whole | Publish the table by size, and give the ratio to lexbor rather than one speed |
 | "A random sample of the web" | Measure better: say "of one Common Crawl crawl's captures" | The sample is already random and reproducible; intervals below | A traffic- or domain-weighted population, which Common Crawl's index does not give |
-| x86, Linux, scripting, threads | Correct: claimable for Linux x86-64 and arm64. Fast on x86: leave unclaimed until measured | See "What runs where" | An x86 machine for speed; costed below |
+| x86, Linux, scripting, threads | Correct: claimable for Linux x86-64 and arm64. Fast on x86: leave unclaimed until measured | See "What runs where" | An x86 machine for speed |
 
 ## Correct on the web, and identical trees
 
@@ -45,7 +45,7 @@ Random markup (`fuzzdiff.py`, 45,000 documents, without `<?` and `<select>`) fou
 disagreement with both: `<template><table><form>` keeps the `form` in aloha-html. The standard ignores
 it only when the parser is *not* parsing template contents, so aloha-html is right and both lag.
 
-Conformance suites are I Bench's (`compat/`, merged in #12), one runner for all engines, on 0.2.1:
+Conformance suites are in `compat/` (merged in #12), one runner for all engines, on 0.2.1:
 
 | suite | cases | aloha-html | parse5 8.1.1 | html5ever 0.40.1 | lexbor 3.0.0 |
 |---|--:|--:|--:|--:|--:|
@@ -55,7 +55,7 @@ Conformance suites are I Bench's (`compat/`, merged in #12), one runner for all 
 
 Never give the first row without the second. aloha-html's 6 misses in the first need a JavaScript
 engine; its 21 in the second are newer behaviour (4 processing instructions, 17 `<select>`). parse5's
-own test suite run through a bridge to aloha-html also has 22 failures I Bench labels "other", which
+own test suite run through a bridge to aloha-html also has 22 failures labelled "other", which
 neither run has explained.
 
 ## Queries
@@ -185,8 +185,5 @@ tokenizer (7042/7042), encoding sniffing (82/82) and 20,000 chunking fuzz docume
 - **Threads:** documents parsed on 16 threads, and one document queried 2,000 times at once, give the
   serial results, with no ThreadSanitizer report (macOS), and on 4 threads on Linux arm64. No
   scaling was measured.
-- **Cost of x86 speed figures:** GitHub's runners are free for this public repository but shared, so
-  good for correctness and for before-and-after ratios, not for published figures. A dedicated-vCPU
-  cloud server (Hetzner CCX23) is about $0.14 an hour, so a day's measuring is under $5; a whole
-  dedicated server (AX42) is about €100 a month plus setup. Sources disagree since Hetzner's June
-  2026 price change: check the price page first. Renting needs the owner's approval.
+- **x86 speed figures:** GitHub's runners are shared, so good for correctness and for
+  before-and-after ratios, not for published figures. Those need a dedicated x86 machine.

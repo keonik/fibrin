@@ -6,7 +6,7 @@ Usage: python3 -I bench/claims/timed.py OUT.json.gz
 Binaries are taken from $BIN (~/.cache/aloha-claims/bin): aloha-021, aloha-base and aloha-new are
 bench/cc's driver built from 0.2.1, from the branch this one is stacked on and from this one. Corpora are the Common Crawl sample and its second draw
 (bench/claims/README.md) and the pages bench/fetch.sh fetches ($PAGES). Waits its turn in
-~/.cache/glazed-run.queue, then holds the shared lock under the rules bench/cc/run.py states; a
+$BENCH_QUEUE (~/.cache/bench-run.queue), then holds the shared lock under the rules bench/cc/run.py states; a
 disturbed unit is discarded and run again, the lock kept. A stopped run resumes from OUT.
 """
 import gzip, json, os, pathlib, random, sys, tempfile, time
@@ -18,8 +18,8 @@ exec(compile((here.parent / "cc/run.py").read_text().removesuffix("main()\n"), "
 home = pathlib.Path.home()
 BIN = pathlib.Path(os.environ.get("BIN", home / ".cache/aloha-claims/bin"))
 PAGES = pathlib.Path(os.environ.get("PAGES", here.parent / "corpus"))
-QUEUE = home / ".cache/glazed-run.queue"
-PLACE = "aloha-claim-routes task_87b5d3ca3d39"
+QUEUE = pathlib.Path(os.environ.get("BENCH_QUEUE", home / ".cache/bench-run.queue"))
+PLACE = "aloha-claim-routes"
 run["OWNER"] = PLACE
 run["ENGINES"].clear()
 run["ENGINES"].update({
@@ -34,6 +34,7 @@ ROUNDS = 3
 
 
 def in_line():
+    QUEUE.touch()
     lines = [s for s in QUEUE.read_text().splitlines() if s.strip()]
     if PLACE not in lines:
         with QUEUE.open("a") as f:
