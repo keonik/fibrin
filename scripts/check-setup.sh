@@ -21,6 +21,8 @@ block 2 > "$work/existing.sh"
 documented=$(sed -n 's/.*--version \([0-9][0-9.]*\)$/\1/p' "$work/setup.sh")
 pinned=$(git -C "$repo" show "$commit:workspace.blood" | sed -n 's/.*toolchain: "\([0-9.]*\)".*/\1/p')
 [ "$documented" = "$pinned" ] || { echo "README installs Blood '$documented', workspace.blood pins '$pinned'" >&2; exit 1; }
+beside=$(sed -n 's/.*BLOOD_TOOLCHAIN=\([0-9][0-9.]*\) .*/\1/p' "$work/existing.sh")
+[ "$beside" = "$pinned" ] || { echo "README builds beside another Blood with '$beside', workspace.blood pins '$pinned'" >&2; exit 1; }
 
 git init -q --bare "$work/origin.git"
 git -C "$repo" push -q "$work/origin.git" "$commit:refs/heads/main"
